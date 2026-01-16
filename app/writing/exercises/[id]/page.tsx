@@ -145,10 +145,10 @@ export default function ExerciseDetailPage({
 
   if (loading) {
     return (
-      <div className="min-h-screen bg-gray-900 flex items-center justify-center">
+      <div className="min-h-screen bg-white dark:bg-[#0B1220] flex items-center justify-center">
         <div className="flex flex-col items-center gap-4">
-          <div className="w-12 h-12 border-4 border-gray-600 border-t-yellow-500 rounded-full animate-spin" />
-          <p className="text-gray-400">Loading exercise...</p>
+          <div className="w-12 h-12 border-4 border-slate-300 dark:border-slate-600 border-t-indigo-600 dark:border-t-indigo-500 rounded-full animate-spin" />
+          <p className="text-slate-600 dark:text-slate-400">Loading exercise...</p>
         </div>
       </div>
     );
@@ -156,13 +156,13 @@ export default function ExerciseDetailPage({
 
   if (!exercise) {
     return (
-      <div className="min-h-screen bg-gray-900 flex items-center justify-center">
+      <div className="min-h-screen bg-white dark:bg-[#0B1220] flex items-center justify-center">
         <div className="text-center">
           <span className="text-6xl block mb-4">📝</span>
-          <h1 className="text-2xl font-bold text-white mb-2">
+          <h1 className="text-2xl font-bold text-slate-900 dark:text-white mb-2">
             Exercise not found
           </h1>
-          <Link href="/writing/exercises" className="text-yellow-400 hover:underline">
+          <Link href="/writing/exercises" className="text-indigo-600 dark:text-indigo-400 hover:underline">
             ← Back to exercises
           </Link>
         </div>
@@ -171,64 +171,64 @@ export default function ExerciseDetailPage({
   }
 
   return (
-    <div className="min-h-screen bg-gradient-to-b from-gray-900 via-gray-900 to-gray-950">
+    <div className="min-h-screen bg-white dark:bg-[#0B1220] transition-colors">
       <Navbar
         user={{ name: "Demo User", credits: 100, streak: 1 }}
       />
 
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6">
+      <div className="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8 py-6 lg:py-8">
         {/* Breadcrumb */}
-        <div className="flex items-center gap-2 text-sm text-gray-400 mb-6">
-          <Link href="/writing" className="hover:text-white transition-colors">
+        <div className="flex items-center gap-2 text-sm text-slate-500 dark:text-slate-400 mb-6">
+          <Link href="/writing" className="hover:text-indigo-600 dark:hover:text-indigo-400 transition-colors">
             Writing
           </Link>
           <span>→</span>
           <Link
             href="/writing/exercises"
-            className="hover:text-white transition-colors"
+            className="hover:text-indigo-600 dark:hover:text-indigo-400 transition-colors"
           >
             Exercises
           </Link>
           <span>→</span>
-          <span className="text-yellow-400">{exercise.skill}</span>
+          <span className="text-indigo-600 dark:text-indigo-400">{exercise.skill}</span>
         </div>
 
         <div className="grid lg:grid-cols-3 gap-6">
           {/* Main Content - Left Side */}
           <div className="lg:col-span-2 space-y-6">
             {/* Exercise Header */}
-            <div className="bg-gray-800/60 rounded-2xl p-6 border border-gray-700/50">
+            <div className="bg-white dark:bg-slate-800/50 rounded-2xl p-6 border border-slate-200 dark:border-white/10 backdrop-blur-sm">
               <div className="flex flex-wrap items-center justify-between gap-4 mb-5">
                 <div>
                   <div className="flex items-center gap-3 mb-2">
-                    <span className="px-3 py-1 bg-yellow-500/20 text-yellow-400 rounded-full text-sm font-semibold">
+                    <span className="px-3 py-1 bg-indigo-100 dark:bg-indigo-500/20 text-indigo-700 dark:text-indigo-400 rounded-full text-sm font-semibold border border-indigo-200 dark:border-indigo-500/30">
                       {exercise.skill}
                     </span>
-                    <span className="px-3 py-1 bg-blue-500/20 text-blue-400 rounded-full text-sm">
+                    <span className="px-3 py-1 bg-blue-100 dark:bg-blue-500/20 text-blue-700 dark:text-blue-400 rounded-full text-sm border border-blue-200 dark:border-blue-500/30">
                       {exercise.taskType}
                     </span>
-                    <span className="px-3 py-1 bg-purple-500/20 text-purple-400 rounded-full text-sm">
+                    <span className="px-3 py-1 bg-purple-100 dark:bg-purple-500/20 text-purple-700 dark:text-purple-400 rounded-full text-sm border border-purple-200 dark:border-purple-500/30">
                       {exercise.level}
                     </span>
                   </div>
-                  <h1 className="text-xl font-bold text-white line-clamp-2">
+                  <h1 className="text-xl font-bold text-slate-900 dark:text-white line-clamp-2">
                     {exercise.title}
                   </h1>
                 </div>
 
                 <div className="flex items-center gap-4">
                   <div className="text-center">
-                    <p className="text-2xl font-bold text-yellow-400">
+                    <p className="text-2xl font-bold text-indigo-600 dark:text-indigo-400">
                       {totalPoints}
                     </p>
-                    <p className="text-xs text-gray-400">Points</p>
+                    <p className="text-xs text-slate-500 dark:text-slate-400">Points</p>
                   </div>
-                  <div className="w-px h-10 bg-gray-700" />
+                  <div className="w-px h-10 bg-slate-200 dark:bg-white/10" />
                   <div className="text-center">
-                    <p className="text-2xl font-bold text-green-400">
+                    <p className="text-2xl font-bold text-green-600 dark:text-green-400">
                       {exercise.creditsCostPerSentence}
                     </p>
-                    <p className="text-xs text-gray-400">Credits/sent</p>
+                    <p className="text-xs text-slate-500 dark:text-slate-400">Credits/sent</p>
                   </div>
                 </div>
               </div>
@@ -241,23 +241,23 @@ export default function ExerciseDetailPage({
 
             {/* Question (IELTS) */}
             {exercise.questionEn && (
-              <div className="bg-gray-800/60 rounded-2xl p-6 border border-gray-700/50">
+              <div className="bg-white dark:bg-slate-800/50 rounded-2xl p-6 border border-slate-200 dark:border-white/10 backdrop-blur-sm">
                 <div className="flex items-center gap-2 mb-3">
                   <span className="text-xl">📋</span>
-                  <h2 className="text-yellow-400 font-semibold">Question</h2>
+                  <h2 className="text-indigo-600 dark:text-indigo-400 font-semibold">Question</h2>
                 </div>
-                <p className="text-gray-300 leading-relaxed">
+                <p className="text-slate-700 dark:text-slate-300 leading-relaxed">
                   {exercise.questionEn}
                 </p>
               </div>
             )}
 
             {/* Vietnamese Passage */}
-            <div className="bg-gray-800/60 rounded-2xl p-6 border border-gray-700/50">
+            <div className="bg-white dark:bg-slate-800/50 rounded-2xl p-6 border border-slate-200 dark:border-white/10 backdrop-blur-sm">
               <div className="flex items-center justify-between mb-4">
                 <div className="flex items-center gap-2">
                   <span className="text-xl">📖</span>
-                  <h2 className="text-white font-semibold">Vietnamese Text</h2>
+                  <h2 className="text-slate-900 dark:text-white font-semibold">Vietnamese Text</h2>
                 </div>
                 <Button
                   variant="ghost"
@@ -277,11 +277,11 @@ export default function ExerciseDetailPage({
             </div>
 
             {/* Translation Input */}
-            <div className="bg-gray-800/60 rounded-2xl p-6 border border-gray-700/50">
+            <div className="bg-white dark:bg-slate-800/50 rounded-2xl p-6 border border-slate-200 dark:border-white/10 backdrop-blur-sm">
               <div className="flex items-center gap-2 mb-4">
                 <span className="text-xl">✍️</span>
-                <h2 className="text-white font-semibold">Your Translation</h2>
-                <span className="text-gray-500 text-sm ml-auto">
+                <h2 className="text-slate-900 dark:text-white font-semibold">Your Translation</h2>
+                <span className="text-slate-500 dark:text-slate-400 text-sm ml-auto">
                   Sentence {currentSentence} of {exercise.sentencesTotal}
                 </span>
               </div>
@@ -289,13 +289,13 @@ export default function ExerciseDetailPage({
               <textarea
                 value={userAnswer}
                 onChange={(e) => setUserAnswer(e.target.value)}
-                className="w-full bg-gray-700/50 text-white rounded-xl p-4 min-h-[140px] border border-gray-600/50 focus:border-yellow-500/50 focus:ring-2 focus:ring-yellow-500/20 focus:outline-none transition-all placeholder:text-gray-500 resize-none input-focus"
+                className="w-full bg-slate-50 dark:bg-slate-700/50 text-slate-900 dark:text-white rounded-xl p-4 min-h-[140px] border border-slate-200 dark:border-white/10 focus:border-indigo-500 dark:focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/20 dark:focus:ring-indigo-500/20 focus:outline-none transition-all placeholder:text-slate-400 dark:placeholder:text-slate-500 resize-none input-focus"
                 placeholder="Type your English translation here..."
                 disabled={submitting || isCompleted}
               />
 
               <div className="flex justify-between items-center mt-4">
-                <p className="text-gray-500 text-sm">
+                <p className="text-slate-500 dark:text-slate-400 text-sm">
                   {userAnswer.length} characters
                 </p>
 
@@ -323,12 +323,12 @@ export default function ExerciseDetailPage({
 
             {/* Completion Message */}
             {isCompleted && (
-              <div className="bg-gradient-to-r from-green-500/20 to-emerald-500/20 rounded-2xl p-8 border border-green-500/30 text-center animate-fade-in">
+              <div className="bg-gradient-to-r from-green-50 to-emerald-50 dark:from-green-500/20 dark:to-emerald-500/20 rounded-2xl p-8 border border-green-200 dark:border-green-500/30 text-center animate-fade-in">
                 <span className="text-6xl block mb-4">🎉</span>
-                <h2 className="text-2xl font-bold text-green-400 mb-2">
+                <h2 className="text-2xl font-bold text-green-600 dark:text-green-400 mb-2">
                   Congratulations!
                 </h2>
-                <p className="text-gray-300 mb-6">
+                <p className="text-slate-700 dark:text-slate-300 mb-6">
                   You have completed this exercise with {totalPoints} points!
                 </p>
                 <div className="flex justify-center gap-4">
@@ -348,8 +348,8 @@ export default function ExerciseDetailPage({
           {/* Right Sidebar */}
           <div className="lg:col-span-1 space-y-6">
             {/* Accuracy Ring */}
-            <div className="bg-gray-800/60 rounded-2xl p-6 border border-gray-700/50">
-              <h2 className="text-lg font-semibold text-white mb-4 text-center">
+            <div className="bg-white dark:bg-slate-800/50 rounded-2xl p-6 border border-slate-200 dark:border-white/10 backdrop-blur-sm">
+              <h2 className="text-lg font-semibold text-slate-900 dark:text-white mb-4 text-center">
                 Accuracy
               </h2>
               <AccuracyRing percent={feedback?.accuracyPercent ?? null} />
@@ -359,33 +359,33 @@ export default function ExerciseDetailPage({
             <FeedbackPanel feedback={feedback} isLoading={submitting} />
 
             {/* Quick Stats */}
-            <div className="bg-gray-800/60 rounded-2xl p-6 border border-gray-700/50">
-              <h2 className="text-lg font-semibold text-white mb-4">
+            <div className="bg-white dark:bg-slate-800/50 rounded-2xl p-6 border border-slate-200 dark:border-white/10 backdrop-blur-sm">
+              <h2 className="text-lg font-semibold text-slate-900 dark:text-white mb-4">
                 Today&apos;s Progress
               </h2>
               <div className="space-y-3">
                 <div className="flex items-center justify-between">
                   <div className="flex items-center gap-2">
                     <span className="text-2xl">🔥</span>
-                    <span className="text-gray-300">Streak</span>
+                    <span className="text-slate-600 dark:text-slate-300">Streak</span>
                   </div>
-                  <span className="text-orange-400 font-bold">1 day</span>
+                  <span className="text-orange-600 dark:text-orange-400 font-bold">1 day</span>
                 </div>
                 <div className="flex items-center justify-between">
                   <div className="flex items-center gap-2">
                     <span className="text-2xl">📝</span>
-                    <span className="text-gray-300">Sentences</span>
+                    <span className="text-slate-600 dark:text-slate-300">Sentences</span>
                   </div>
-                  <span className="text-blue-400 font-bold">
+                  <span className="text-blue-600 dark:text-blue-400 font-bold">
                     {completedSentences}
                   </span>
                 </div>
                 <div className="flex items-center justify-between">
                   <div className="flex items-center gap-2">
                     <span className="text-2xl">⭐</span>
-                    <span className="text-gray-300">Points</span>
+                    <span className="text-slate-600 dark:text-slate-300">Points</span>
                   </div>
-                  <span className="text-yellow-400 font-bold">{totalPoints}</span>
+                  <span className="text-indigo-600 dark:text-indigo-400 font-bold">{totalPoints}</span>
                 </div>
               </div>
             </div>
