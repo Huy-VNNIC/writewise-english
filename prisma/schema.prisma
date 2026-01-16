@@ -1,4 +1,5 @@
 // This is your Prisma schema file
+// Complete schema based on detailed PRD
 
 generator client {
   provider = "prisma-client-js"
@@ -9,16 +10,66 @@ datasource db {
   url      = env("DATABASE_URL")
 }
 
+// ============ ENUMS ============
+
+enum SkillType {
+  IELTS
+  PARAGRAPH
+}
+
+enum LevelType {
+  BEGINNER
+  INTERMEDIATE
+  ADVANCED
+}
+
+enum TaskType {
+  TASK1
+  TASK2
+  EMAIL
+  DIARY
+  ESSAY
+  ARTICLE
+  STORY
+  REPORT
+}
+
+enum ExerciseStatus {
+  PUBLISHED
+  DRAFT
+}
+
+enum AttemptSentenceStatus {
+  PENDING
+  GRADED
+}
+
+enum VocabStatus {
+  SAVED
+  LEARNING
+  MASTERED
+}
+
+enum PointsReason {
+  SENTENCE_COMPLETED
+  EXERCISE_COMPLETED
+  DAILY_LOGIN
+  ACHIEVEMENT_UNLOCKED
+  PERFECT_SCORE
+  STREAK_BONUS
+}
+
 // ============ USER & AUTHENTICATION ============
 
 model User {
-  id        String   @id @default(cuid())
-  email     String   @unique
-  name      String?
-  password  String
-  avatar    String?
-  createdAt DateTime @default(now())
-  updatedAt DateTime @updatedAt
+  id            String    @id @default(cuid())
+  email         String    @unique
+  name          String?
+  password      String
+  avatar        String?
+  credits       Int       @default(50) // Daily free credits
+  createdAt     DateTime  @default(now())
+  updatedAt     DateTime  @updatedAt
 
   profile      Profile?
   streak       Streak?
@@ -29,55 +80,69 @@ model User {
 }
 
 model Profile {
-  id          String   @id @default(cuid())
-  userId      String   @unique
-  user        User     @relation(fields: [userId], references: [id], onDelete: Cascade)
-  totalPoints Int      @default(0)
-  levelStats  Json     @default("{\"beginner\":0,\"intermediate\":0,\"advanced\":0}")
-  bio         String?
-  createdAt   DateTime @default(now())
-  updatedAt   DateTime @updatedAt
+  id             String   @id @default(cuid())
+  userId         String   @unique
+  user           User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  
+  totalPoints    Int      @default(0)
+  totalSentences Int      @default(0)
+  avgAccuracy    Float    @default(0)
+  
+  // Level-specific stats
+  beginnerCompleted     Int @default(0)
+  intermediateCompleted Int @default(0)
+  advancedCompleted     Int @default(0)
+  
+  bio           String?
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
 }
 
 model Streak {
   id             String    @id @default(cuid())
   userId         String    @unique
   user           User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  
   currentStreak  Int       @default(0)
   longestStreak  Int       @default(0)
   lastActiveDate DateTime?
+  
   updatedAt      DateTime  @updatedAt
 }
 
 // ============ EXERCISE CONTENT ============
 
 model Exercise {
-  id          String   @id @default(cuid())
-  title       String
-  skill       String // "IELTS" | "Paragraph"
-  level       String // "Beginner" | "Intermediate" | "Advanced"
-  taskType    String // "Task1" | "Task2" | "Email" | "Diary" | "Essay" | "Article" | "Story" | "Report"
-  questionEn  String?  @db.Text
-  creditsCost Int      @default(10)
-  pointsReward Int     @default(0)
-  status      String   @default("active") // "active" | "draft"
-  createdAt   DateTime @default(now())
-  updatedAt   DateTime @updatedAt
+  id                     String         @id @default(cuid())
+  title                  String
+  skill                  SkillType
+  level                  LevelType
+  taskType               TaskType
+  questionEn             String?        @db.Text // IELTS prompt in English
+  creditsCostPerSentence Int            @default(1)
+  basePointsPerSentence  Int            @default(5)
+  status                 ExerciseStatus @default(PUBLISHED)
+  
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
 
   sentences         ExerciseSentence[]
   dictionaryEntries DictionaryEntry[]
   attempts          Attempt[]
 
   @@index([skill, level, taskType])
+  @@index([status])
 }
 
 model ExerciseSentence {
   id          String   @id @default(cuid())
   exerciseId  String
   exercise    Exercise @relation(fields: [exerciseId], references: [id], onDelete: Cascade)
+  
   order       Int
   viText      String   @db.Text
   referenceEn String?  @db.Text
+  
   createdAt   DateTime @default(now())
 
   attemptSentences AttemptSentence[]
@@ -89,33 +154,42 @@ model ExerciseSentence {
 // ============ ATTEMPTS & FEEDBACK ============
 
 model Attempt {
-  id           String    @id @default(cuid())
-  userId       String
-  user         User      @relation(fields: [userId], references: [id], onDelete: Cascade)
-  exerciseId   String
-  exercise     Exercise  @relation(fields: [exerciseId], references: [id], onDelete: Cascade)
-  startedAt    DateTime  @default(now())
-  completedAt  DateTime?
-  totalScore   Float?
-  pointsEarned Int       @default(0)
+  id                 String    @id @default(cuid())
+  userId             String
+  user               User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  exerciseId         String
+  exercise           Exercise  @relation(fields: [exerciseId], references: [id], onDelete: Cascade)
+  
+  startedAt          DateTime  @default(now())
+  completedAt        DateTime?
+  totalScore         Float?
+  pointsEarned       Int       @default(0)
+  creditsSpent       Int       @default(0)
+  sentencesTotal     Int
+  sentencesCompleted Int       @default(0)
+  lastSentenceOrder  Int       @default(0)
 
   sentences AttemptSentence[]
 
-  @@index([userId])
-  @@index([exerciseId])
+  @@index([userId, exerciseId])
+  @@index([userId, startedAt(sort: Desc)])
 }
 
 model AttemptSentence {
-  id            String           @id @default(cuid())
-  attemptId     String
-  attempt       Attempt          @relation(fields: [attemptId], references: [id], onDelete: Cascade)
-  sentenceId    String
-  sentence      ExerciseSentence @relation(fields: [sentenceId], references: [id])
-  sentenceOrder Int
-  userAnswerEn  String           @db.Text
-  score         Float?
-  feedbackJson  Json?
-  submittedAt   DateTime         @default(now())
+  id              String                @id @default(cuid())
+  attemptId       String
+  attempt         Attempt               @relation(fields: [attemptId], references: [id], onDelete: Cascade)
+  sentenceId      String
+  sentence        ExerciseSentence      @relation(fields: [sentenceId], references: [id])
+  
+  sentenceOrder   Int
+  userAnswerEn    String                @db.Text
+  status          AttemptSentenceStatus @default(PENDING)
+  score           Float?
+  accuracyPercent Float?
+  feedbackJson    Json?
+  
+  createdAt       DateTime              @default(now())
 
   @@unique([attemptId, sentenceOrder])
   @@index([attemptId])
@@ -124,18 +198,22 @@ model AttemptSentence {
 // ============ DICTIONARY & VOCABULARY ============
 
 model DictionaryEntry {
-  id         String   @id @default(cuid())
+  id         String    @id @default(cuid())
   term       String
-  pos        String // "Word" | "Noun phrase" | "Verb phrase" | "Adjective phrase" | "Adverbial phrase" | "Prepositional phrase" | "Phrasal verb"
-  meaningVi  String   @db.Text
-  exampleEn  String   @db.Text
+  pos        String    // "Word" | "Noun phrase" | "Verb phrase" etc.
+  meaningVi  String    @db.Text
+  exampleEn  String    @db.Text
+  ipa        String?   // Pronunciation
+  
   exerciseId String?
   exercise   Exercise? @relation(fields: [exerciseId], references: [id], onDelete: Cascade)
-  createdAt  DateTime @default(now())
+  
+  createdAt  DateTime  @default(now())
 
   userVocabs UserVocab[]
 
   @@index([exerciseId])
+  @@index([term])
 }
 
 model UserVocab {
@@ -144,26 +222,32 @@ model UserVocab {
   user         User            @relation(fields: [userId], references: [id], onDelete: Cascade)
   entryId      String
   entry        DictionaryEntry @relation(fields: [entryId], references: [id], onDelete: Cascade)
-  status       String          @default("learning") // "learning" | "mastered"
+  
+  status       VocabStatus     @default(SAVED)
   nextReviewAt DateTime?
+  
   addedAt      DateTime        @default(now())
 
   @@unique([userId, entryId])
   @@index([userId])
+  @@index([userId, status])
 }
 
 // ============ GAMIFICATION ============
 
 model PointsLedger {
-  id        String   @id @default(cuid())
+  id        String       @id @default(cuid())
   userId    String
-  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  user      User         @relation(fields: [userId], references: [id], onDelete: Cascade)
+  
   points    Int
-  reason    String // "exercise_completed" | "daily_login" | "achievement" | "perfect_sentence"
+  reason    PointsReason
   attemptId String?
-  createdAt DateTime @default(now())
+  
+  createdAt DateTime     @default(now())
 
   @@index([userId])
+  @@index([userId, createdAt(sort: Desc)])
 }
 
 model Achievement {
@@ -173,6 +257,8 @@ model Achievement {
   descriptionEn String
   descriptionVi String
   iconUrl       String?
+  requirement   Int      @default(1) // Number needed to unlock
+  
   createdAt     DateTime @default(now())
 
   userAchievements UserAchievement[]
@@ -184,7 +270,11 @@ model UserAchievement {
   user          User        @relation(fields: [userId], references: [id], onDelete: Cascade)
   achievementId String
   achievement   Achievement @relation(fields: [achievementId], references: [id])
-  unlockedAt    DateTime    @default(now())
+  
+  progress      Int         @default(0)
+  unlockedAt    DateTime?
+  
+  createdAt     DateTime    @default(now())
 
   @@unique([userId, achievementId])
   @@index([userId])
