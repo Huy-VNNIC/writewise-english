@@ -1,0 +1,191 @@
+// This is your Prisma schema file
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+// ============ USER & AUTHENTICATION ============
+
+model User {
+  id        String   @id @default(cuid())
+  email     String   @unique
+  name      String?
+  password  String
+  avatar    String?
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  profile      Profile?
+  streak       Streak?
+  attempts     Attempt[]
+  vocabulary   UserVocab[]
+  points       PointsLedger[]
+  achievements UserAchievement[]
+}
+
+model Profile {
+  id          String   @id @default(cuid())
+  userId      String   @unique
+  user        User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  totalPoints Int      @default(0)
+  levelStats  Json     @default("{\"beginner\":0,\"intermediate\":0,\"advanced\":0}")
+  bio         String?
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+}
+
+model Streak {
+  id             String    @id @default(cuid())
+  userId         String    @unique
+  user           User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  currentStreak  Int       @default(0)
+  longestStreak  Int       @default(0)
+  lastActiveDate DateTime?
+  updatedAt      DateTime  @updatedAt
+}
+
+// ============ EXERCISE CONTENT ============
+
+model Exercise {
+  id          String   @id @default(cuid())
+  title       String
+  skill       String // "IELTS" | "Paragraph"
+  level       String // "Beginner" | "Intermediate" | "Advanced"
+  taskType    String // "Task1" | "Task2" | "Email" | "Diary" | "Essay" | "Article" | "Story" | "Report"
+  questionEn  String?  @db.Text
+  creditsCost Int      @default(10)
+  pointsReward Int     @default(0)
+  status      String   @default("active") // "active" | "draft"
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  sentences         ExerciseSentence[]
+  dictionaryEntries DictionaryEntry[]
+  attempts          Attempt[]
+
+  @@index([skill, level, taskType])
+}
+
+model ExerciseSentence {
+  id          String   @id @default(cuid())
+  exerciseId  String
+  exercise    Exercise @relation(fields: [exerciseId], references: [id], onDelete: Cascade)
+  order       Int
+  viText      String   @db.Text
+  referenceEn String?  @db.Text
+  createdAt   DateTime @default(now())
+
+  attemptSentences AttemptSentence[]
+
+  @@unique([exerciseId, order])
+  @@index([exerciseId])
+}
+
+// ============ ATTEMPTS & FEEDBACK ============
+
+model Attempt {
+  id           String    @id @default(cuid())
+  userId       String
+  user         User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  exerciseId   String
+  exercise     Exercise  @relation(fields: [exerciseId], references: [id], onDelete: Cascade)
+  startedAt    DateTime  @default(now())
+  completedAt  DateTime?
+  totalScore   Float?
+  pointsEarned Int       @default(0)
+
+  sentences AttemptSentence[]
+
+  @@index([userId])
+  @@index([exerciseId])
+}
+
+model AttemptSentence {
+  id            String           @id @default(cuid())
+  attemptId     String
+  attempt       Attempt          @relation(fields: [attemptId], references: [id], onDelete: Cascade)
+  sentenceId    String
+  sentence      ExerciseSentence @relation(fields: [sentenceId], references: [id])
+  sentenceOrder Int
+  userAnswerEn  String           @db.Text
+  score         Float?
+  feedbackJson  Json?
+  submittedAt   DateTime         @default(now())
+
+  @@unique([attemptId, sentenceOrder])
+  @@index([attemptId])
+}
+
+// ============ DICTIONARY & VOCABULARY ============
+
+model DictionaryEntry {
+  id         String   @id @default(cuid())
+  term       String
+  pos        String // "Word" | "Noun phrase" | "Verb phrase" | "Adjective phrase" | "Adverbial phrase" | "Prepositional phrase" | "Phrasal verb"
+  meaningVi  String   @db.Text
+  exampleEn  String   @db.Text
+  exerciseId String?
+  exercise   Exercise? @relation(fields: [exerciseId], references: [id], onDelete: Cascade)
+  createdAt  DateTime @default(now())
+
+  userVocabs UserVocab[]
+
+  @@index([exerciseId])
+}
+
+model UserVocab {
+  id           String          @id @default(cuid())
+  userId       String
+  user         User            @relation(fields: [userId], references: [id], onDelete: Cascade)
+  entryId      String
+  entry        DictionaryEntry @relation(fields: [entryId], references: [id], onDelete: Cascade)
+  status       String          @default("learning") // "learning" | "mastered"
+  nextReviewAt DateTime?
+  addedAt      DateTime        @default(now())
+
+  @@unique([userId, entryId])
+  @@index([userId])
+}
+
+// ============ GAMIFICATION ============
+
+model PointsLedger {
+  id        String   @id @default(cuid())
+  userId    String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  points    Int
+  reason    String // "exercise_completed" | "daily_login" | "achievement" | "perfect_sentence"
+  attemptId String?
+  createdAt DateTime @default(now())
+
+  @@index([userId])
+}
+
+model Achievement {
+  id            String   @id @default(cuid())
+  code          String   @unique
+  title         String
+  descriptionEn String
+  descriptionVi String
+  iconUrl       String?
+  createdAt     DateTime @default(now())
+
+  userAchievements UserAchievement[]
+}
+
+model UserAchievement {
+  id            String      @id @default(cuid())
+  userId        String
+  user          User        @relation(fields: [userId], references: [id], onDelete: Cascade)
+  achievementId String
+  achievement   Achievement @relation(fields: [achievementId], references: [id])
+  unlockedAt    DateTime    @default(now())
+
+  @@unique([userId, achievementId])
+  @@index([userId])
+}
